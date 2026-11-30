@@ -2,6 +2,14 @@
 
 ## Development
 
+### Prerequisites
+
+- **Linux or macOS.** On Windows, develop inside WSL2 (Ubuntu) and keep the repo in the Linux filesystem (e.g. `~/repositories`), not under `/mnt/c`.
+- **Ruby** via [RVM](https://rvm.io), at the version in `.ruby-version`: `rvm install $(cat .ruby-version)`
+- **Node** at the version in `.node-version`, plus Yarn 1 (`corepack enable`)
+- **Docker** for Postgres (on Windows, Docker Desktop with WSL integration enabled for your distro)
+- **System libraries** (Ubuntu): `sudo apt install -y build-essential libpq-dev postgresql-client libyaml-dev libssl-dev zlib1g-dev libffi-dev libreadline-dev`
+
 ### Clone the project locally
 
 `git clone git@github.com:dacraw/dairy-free-eats.git` (note, ssh needs to be enabled)
@@ -10,11 +18,24 @@
 
 `bundle install`
 
+### Start Postgres
+
+`docker compose up -d`
+
+This runs Postgres in a container defined in `compose.yml`, listening on `localhost:5432` with user/password `postgres`/`postgres` (matching `config/database.yml`). Data is kept in a named Docker volume, so it survives restarts. The container restarts automatically with Docker, so you normally only run this once.
+
+| Task | Command |
+| --- | --- |
+| Start | `docker compose up -d` |
+| Stop (keeps data) | `docker compose stop` |
+| Status | `docker compose ps` |
+| Logs | `docker compose logs -f postgres` |
+| psql shell | `docker compose exec postgres psql -U postgres` |
+| Wipe all data | `docker compose down -v` |
+
 ### Setup the Postgres DB
 
 `rails db:setup`
-
-_Refer to the `database.yml` file with regards to configuring your development Postgres database. Specifically, note the use of `host: localhost` if you have an issue creating the database._
 
 ### Install frontend dependencies
 
