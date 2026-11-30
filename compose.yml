@@ -1,0 +1,23 @@
+# Local development services. Start with `docker compose up -d`.
+# Credentials match config/database.yml (development and test).
+services:
+  postgres:
+    # Keep the major version in line with the production database on Fly.
+    image: postgres:18
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      # Postgres 18+ images store data under /var/lib/postgresql/<major>/
+      - pgdata:/var/lib/postgresql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
